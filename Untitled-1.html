@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loud.ai — Let Your Business Speak for Itself</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --black:#0A0A0A;
+    --white:#FAFAF8;
+    --green:#00C97B;
+    --green-dark:#00A063;
+    --green-glow:rgba(0,201,123,0.15);
+    --gray:#1A1A1A;
+    --gray2:#242424;
+    --gray3:#333;
+    --muted:#888;
+    --muted2:#555;
+    --border:rgba(255,255,255,0.07);
+    --border2:rgba(255,255,255,0.12);
+    --radius:14px;
+    --radius-lg:22px;
+  }
+  html{scroll-behavior:smooth}
+  
+  body{
+    background:var(--black);
+    color:var(--white);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+
+  /* NAV */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 40px;
+    background:rgba(10,10,10,0.85);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+  }
+ .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.7;transform:scale(1.3)}}
+  .nav-links{display:flex;align-items:center;gap:32px}
+  .nav-links a{
+    color:var(--muted);text-decoration:none;font-size:14px;
+    transition:color 0.2s;
+  }
+  .nav-links a:hover{color:var(--white)}
+  .nav-cta{
+    background:var(--green);color:var(--black);
+    border:none;border-radius:8px;
+    padding:10px 22px;font-size:14px;font-weight:600;
+    cursor:pointer;text-decoration:none;
+    transition:background 0.2s,transform 0.15s;
+  }
+  .nav-cta:hover{background:var(--green-dark);transform:translateY(-1px)}
+
+  /* HERO */
+  .hero{
+    min-height:100vh;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    text-align:center;
+    padding:140px 24px 80px;
+    position:relative;overflow:hidden;
+  }
+  .hero-bg{
+    position:absolute;inset:0;pointer-events:none;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% -10%, rgba(0,201,123,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 20% 80%, rgba(0,201,123,0.05) 0%, transparent 60%);
+  }
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:8px;
+    background:rgba(0,201,123,0.08);
+    border:1px solid rgba(0,201,123,0.25);
+    border-radius:100px;
+    padding:6px 16px;
+    font-size:13px;color:var(--green);
+    margin-bottom:32px;
+    position:relative;z-index:1;
+  }
+  .badge-dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--green);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  .hero h1{        
+    font-weight: 600;
+    letter-spacing: 1px;
+    line-height: 1.0;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    font-size: 47px;
+  }
+  .hero h1 .accent{color:var(--green)}
+  .hero p{
+    font-size:clamp(17px,2.5vw,21px);
+    color:var(--muted);
+    max-width:580px;
+    margin-bottom:48px;
+    position:relative;z-index:1;
+    line-height:1.7;
+  }
+  .hero-btns{
+    display:flex;align-items:center;gap:16px;
+    flex-wrap:wrap;justify-content:center;
+    position:relative;z-index:1;
+  }
+  .btn-primary{
+    background:var(--green);color:var(--black);
+    border:none;border-radius:10px;
+    padding:16px 32px;font-size:16px;font-weight:700;
+    cursor:pointer;text-decoration:none;
+    transition:all 0.2s;
+    box-shadow:0 0 0 0 rgba(0,201,123,0.4);
+  }
+  .btn-primary:hover{
+    background:var(--green-dark);
+    transform:translateY(-2px);
+    box-shadow:0 8px 30px rgba(0,201,123,0.25);
+  }
+  .btn-ghost{
+    background:transparent;
+    color:var(--white);
+    border:1px solid var(--border2);
+    border-radius:10px;
+    padding:16px 32px;font-size:16px;font-weight:500;
+    cursor:pointer;text-decoration:none;
+    transition:all 0.2s;
+  }
+  .btn-ghost:hover{border-color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.04)}
+
+  /* STATS BAR */
+  .stats-bar{
+    display:flex;align-items:center;justify-content:center;
+    gap:0;
+    border-top:1px solid var(--border);
+    border-bottom:1px solid var(--border);
+    background:var(--gray);
+    flex-wrap:wrap;
+  }
+  .stat-item{
+    flex:1;min-width:160px;
+    padding:32px 40px;
+    text-align:center;
+    border-right:1px solid var(--border);
+  }
+  .stat-item:last-child{border-right:none}
+  .stat-num{
+    font-size:40px;font-weight:800;
+    color:var(--green);letter-spacing:-1px;
+    line-height:1;
+    margin-bottom:6px;
+  }
+  .stat-label{font-size:13px;color:var(--muted)}
+
+  /* SECTIONS */
+  section{padding:100px 24px}
+  .container{max-width:1100px;margin:0 auto}
+  .section-tag{
+    display:inline-block;
+    font-size:12px;font-weight:600;letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--green);
+    margin-bottom:16px;
+  }
+  .section-title{
+    font-size:clamp(32px,5vw,52px);
+    font-weight:800;letter-spacing:-1.5px;
+    line-height:1.1;
+    margin-bottom:16px;
+  }
+  .section-sub{
+    font-size:18px;color:var(--muted);
+    max-width:560px;line-height:1.7;
+  }
+
+  /* HOW IT WORKS */
+  .how{background:var(--black)}
+  .steps{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:2px;
+    margin-top:64px;
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+  }
+  .step{
+    background:var(--gray);
+    padding:40px 32px;
+    position:relative;
+    transition:background 0.2s;
+  }
+  .step:hover{background:var(--gray2)}
+  .step-num{
+    font-size:11px;font-weight:700;letter-spacing:2px;
+    color:var(--green);opacity:0.7;
+    margin-bottom:20px;
+  }
+  .step-icon{
+    width:48px;height:48px;
+    border-radius:12px;
+    background:var(--green-glow);
+    border:1px solid rgba(0,201,123,0.2);
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;
+    margin-bottom:20px;
+  }
+  .step h3{font-size:18px;font-weight:700;margin-bottom:10px;letter-spacing:-0.3px}
+  .step p{font-size:14px;color:var(--muted);line-height:1.6}
+
+  /* USE CASE */
+  .usecase{background:var(--gray)}
+  .usecase-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:60px;
+    align-items:center;
+    margin-top:64px;
+  }
+  @media(max-width:768px){.usecase-grid{grid-template-columns:1fr}}
+  .usecase-text .item{
+    display:flex;gap:16px;
+    margin-bottom:32px;
+  }
+  .item-icon{
+    width:40px;height:40px;flex-shrink:0;
+    border-radius:10px;
+    background:var(--green-glow);
+    border:1px solid rgba(0,201,123,0.2);
+    display:flex;align-items:center;justify-content:center;
+    font-size:18px;margin-top:2px;
+  }
+  .item-text h4{font-size:16px;font-weight:700;margin-bottom:6px}
+  .item-text p{font-size:14px;color:var(--muted);line-height:1.6}
+
+  /* CHAT MOCKUP */
+  .chat-mockup{
+    background:var(--gray2);
+    border:1px solid var(--border2);
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+    box-shadow:0 40px 80px rgba(0,0,0,0.4);
+  }
+  .chat-header{
+    background:var(--gray);
+    padding:16px 20px;
+    border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:12px;
+  }
+  .chat-avatar{
+    width:36px;height:36px;border-radius:50%;
+    background:var(--green);
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:700;color:var(--black);
+    flex-shrink:0;
+  }
+  .chat-name{font-size:14px;font-weight:600}
+  .chat-status{font-size:12px;color:var(--green);display:flex;align-items:center;gap:5px}
+  .chat-status-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+  .chat-body{padding:20px;display:flex;flex-direction:column;gap:14px;min-height:320px}
+  .msg{display:flex;flex-direction:column;max-width:85%}
+  .msg.bot{align-self:flex-start;align-items:flex-start}
+  .msg.user{align-self:flex-end;align-items:flex-end}
+  .msg-bubble{
+    padding:12px 16px;
+    border-radius:16px;
+    font-size:13.5px;line-height:1.5;
+  }
+  .msg.bot .msg-bubble{
+    background:var(--gray);
+    border:1px solid var(--border2);
+    border-bottom-left-radius:4px;
+    color:var(--white);
+  }
+  .msg.user .msg-bubble{
+    background:var(--green);
+    color:var(--black);
+    font-weight:500;
+    border-bottom-right-radius:4px;
+  }
+  .msg-time{font-size:11px;color:var(--muted);margin-top:4px;padding:0 4px}
+  .typing{display:flex;gap:4px;padding:12px 16px;background:var(--gray);border:1px solid var(--border2);border-radius:16px;border-bottom-left-radius:4px;width:fit-content}
+  .typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:typing 1.2s infinite}
+  .typing span:nth-child(2){animation-delay:0.2s}
+  .typing span:nth-child(3){animation-delay:0.4s}
+  @keyframes typing{0%,60%,100%{transform:translateY(0);opacity:0.4}30%{transform:translateY(-5px);opacity:1}}
+
+  /* INDUSTRIES */
+  .industries{background:var(--black)}
+  .industry-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:2px;
+    margin-top:60px;
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+  }
+  .industry-card{
+    background:var(--gray);
+    padding:32px 24px;
+    transition:background 0.2s;
+    cursor:default;
+  }
+  .industry-card:hover{background:var(--gray2)}
+  .ind-icon{font-size:28px;margin-bottom:14px}
+  .ind-name{font-size:15px;font-weight:700;margin-bottom:6px}
+  .ind-desc{font-size:12px;color:var(--muted);line-height:1.5}
+
+  /* TRAIN */
+  .train{background:var(--gray)}
+  .train-sources{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:16px;
+    margin-top:60px;
+  }
+  .source-card{
+    background:var(--gray2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:28px 24px;
+    transition:all 0.2s;
+    cursor:default;
+  }
+  .source-card:hover{
+    border-color:rgba(0,201,123,0.3);
+    background:rgba(0,201,123,0.03);
+    transform:translateY(-2px);
+  }
+  .source-icon{
+    width:44px;height:44px;
+    border-radius:12px;
+    background:var(--green-glow);
+    border:1px solid rgba(0,201,123,0.2);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;
+    margin-bottom:16px;
+  }
+  .source-name{font-size:15px;font-weight:700;margin-bottom:8px}
+  .source-desc{font-size:13px;color:var(--muted);line-height:1.5}
+
+  /* PRICING */
+  .pricing{background:var(--black)}
+  .pricing-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:16px;
+    margin-top:60px;
+  }
+  .price-card{
+    background:var(--gray);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:36px 32px;
+    position:relative;
+    transition:border-color 0.2s;
+  }
+  .price-card:hover{border-color:var(--border2)}
+  .price-card.featured{
+    border-color:rgba(0,201,123,0.4);
+    background:linear-gradient(145deg,rgba(0,201,123,0.05),var(--gray));
+  }
+  .featured-badge{
+    position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+    background:var(--green);color:var(--black);
+    font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+    padding:4px 14px;border-radius:100px;
+    white-space:nowrap;
+  }
+  .plan-name{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+  .plan-price{
+    font-size:52px;font-weight:800;letter-spacing:-2px;
+    line-height:1;margin-bottom:4px;
+  }
+  .plan-price span{font-size:20px;font-weight:500;color:var(--muted);letter-spacing:0}
+  .plan-desc{font-size:14px;color:var(--muted);margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid var(--border)}
+  .plan-features{list-style:none;margin-bottom:32px}
+  .plan-features li{
+    font-size:14px;padding:8px 0;
+    display:flex;align-items:center;gap:10px;
+    border-bottom:1px solid var(--border);
+    color:#ccc;
+  }
+  .plan-features li:last-child{border-bottom:none}
+  .feat-check{color:var(--green);font-size:16px;flex-shrink:0}
+  .plan-btn{
+    width:100%;padding:14px;
+    border-radius:10px;
+    font-size:15px;font-weight:700;
+    cursor:pointer;transition:all 0.2s;
+    text-align:center;border:none;
+  }
+  .plan-btn.primary{background:var(--green);color:var(--black)}
+  .plan-btn.primary:hover{background:var(--green-dark);transform:translateY(-1px)}
+  .plan-btn.ghost{background:transparent;color:var(--white);border:1px solid var(--border2)}
+  .plan-btn.ghost:hover{border-color:var(--border);background:rgba(255,255,255,0.04)}
+
+  /* TESTIMONIALS */
+  .testimonials{background:var(--gray)}
+  .testi-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:16px;
+    margin-top:60px;
+  }
+  .testi-card{
+    background:var(--gray2);
+    border:1px solid var(--border);
+    border-radius:var(--radius-lg);
+    padding:32px;
+  }
+  .testi-quote{
+    font-size:15px;line-height:1.7;
+    color:#ddd;margin-bottom:24px;
+    font-style:italic;
+  }
+  .testi-author{display:flex;align-items:center;gap:12px}
+  .author-avatar{
+    width:40px;height:40px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px;font-weight:700;color:var(--black);
+    flex-shrink:0;
+  }
+  .author-name{font-size:14px;font-weight:700}
+  .author-role{font-size:12px;color:var(--muted)}
+  .stars{color:var(--green);font-size:13px;margin-bottom:16px;letter-spacing:2px}
+
+  /* CTA */
+  .cta-section{
+    background:var(--black);
+    padding:120px 24px;
+    text-align:center;
+    position:relative;overflow:hidden;
+  }
+  .cta-bg{
+    position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 60% 60% at 50% 50%, rgba(0,201,123,0.08) 0%, transparent 70%);
+  }
+  .cta-section h2{
+    font-size:clamp(36px,6vw,64px);
+    font-weight:800;letter-spacing:-2px;
+    line-height:1.05;
+    margin-bottom:20px;
+    position:relative;z-index:1;
+  }
+  .cta-section p{
+    font-size:18px;color:var(--muted);
+    max-width:500px;margin:0 auto 40px;
+    position:relative;z-index:1;
+  }
+  .cta-input-row{
+    display:flex;gap:12px;
+    max-width:440px;margin:0 auto;
+    position:relative;z-index:1;
+    flex-wrap:wrap;justify-content:center;
+  }
+  .cta-input{
+    flex:1;min-width:220px;
+    background:var(--gray);
+    border:1px solid var(--border2);
+    border-radius:10px;
+    padding:14px 18px;
+    font-size:15px;color:var(--white);
+    outline:none;
+    transition:border-color 0.2s;
+  }
+  .cta-input:focus{border-color:rgba(0,201,123,0.5)}
+  .cta-input::placeholder{color:var(--muted2)}
+
+  /* FOOTER */
+  footer{
+    background:var(--gray);
+    border-top:1px solid var(--border);
+    padding:60px 40px 40px;
+  }
+  .footer-top{
+    display:flex;justify-content:space-between;
+    gap:40px;flex-wrap:wrap;
+    margin-bottom:48px;
+  }
+  .footer-brand .logo{margin-bottom:14px}
+  .footer-brand p{font-size:14px;color:var(--muted);max-width:260px;line-height:1.6}
+  .footer-links{display:flex;gap:60px;flex-wrap:wrap}
+  .footer-col h4{font-size:13px;font-weight:700;color:var(--white);margin-bottom:16px;text-transform:uppercase;letter-spacing:1px}
+  .footer-col a{display:block;font-size:14px;color:var(--muted);text-decoration:none;margin-bottom:10px;transition:color 0.2s}
+  .footer-col a:hover{color:var(--white)}
+  .footer-bottom{
+    display:flex;justify-content:space-between;align-items:center;
+    padding-top:24px;border-top:1px solid var(--border);
+    flex-wrap:wrap;gap:12px;
+  }
+  .footer-bottom p{font-size:13px;color:var(--muted2)}
+  .footer-bottom a{color:var(--green);text-decoration:none;font-size:13px}
+
+  @media(max-width:600px){
+    nav{padding:14px 20px}
+    .nav-links{display:none}
+    section{padding:70px 20px}
+    .stat-item{padding:24px 20px}
+    .usecase-grid{grid-template-columns:1fr}
+    footer{padding:40px 20px 32px}
+    .footer-top{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <img src="./logo.jpg" alt="loud.ai" style="height:96px;width:auto;object-fit:contain;border-radius:50%;" />
+  </a>
+  <div class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#industries">Industries</a>
+    <a href="#train">Training</a>
+    <a href="#pricing">Pricing</a>
+  </div>
+  <a href="#cta" class="nav-cta">Start free →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    AI-powered customer communication — now live
+  </div>
+  <h1>Don't just answer the customer.<br><span class="accent">Speak volumes by speaking with Our Loud.ai.</span></h1>
+  <p>Train an AI on your knowledge. Deploy it across every customer conversation. No human needed — 24/7, instant, accurate.</p>
+  <div class="hero-btns">
+    <a href="#cta" class="btn-primary">Get started free →</a>
+    <a href="#how" class="btn-ghost">See how it works</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num">90%</div>
+    <div class="stat-label">Reduction in support staff costs</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">&lt;2s</div>
+    <div class="stat-label">Average AI response time</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">24/7</div>
+    <div class="stat-label">Always-on, never sleeps</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">10+</div>
+    <div class="stat-label">Training source formats</div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="how">
+  <div class="container">
+    <div class="section-tag">How it works</div>
+    <h2 class="section-title">Three steps to an<br>AI that knows everything</h2>
+    <p class="section-sub">No developers. No months of setup. Train your AI like you'd brief a new employee — just share what you know.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-icon">📂</div>
+        <h3>Upload your knowledge</h3>
+        <p>Feed loud.ai your PDFs, URLs, text files, API docs, or raw text. It reads everything and builds a complete knowledge base.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-icon">⚡</div>
+        <h3>AI learns your business</h3>
+        <p>Our LLM engine processes your content, understands context, and learns to answer in your brand voice — accurately every time.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-icon">💬</div>
+        <h3>Deploy to customers</h3>
+        <p>Embed on your website, WhatsApp, or any channel. Customers chat, AI answers instantly — no queues, no wait times.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">04</div>
+        <div class="step-icon">📈</div>
+        <h3>Improve over time</h3>
+        <p>Monitor conversations, retrain with new data, track satisfaction scores. Your AI gets smarter with every interaction.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASE DEMO -->
+<section class="usecase">
+  <div class="container">
+    <div class="usecase-grid">
+      <div class="usecase-text">
+        <div class="section-tag">Real example</div>
+        <h2 class="section-title">Real estate. 100 clients.<br>Zero support agents.</h2>
+        <p class="section-sub" style="margin-bottom:36px">A property firm trains loud.ai on plot details, pricing, legal docs, and FAQs. Every client gets instant, expert answers — day or night.</p>
+        <div class="item">
+          <div class="item-icon">🏠</div>
+          <div class="item-text">
+            <h4>Answers property questions instantly</h4>
+            <p>Plot size, location, price, amenities — AI knows it all from your uploaded documents.</p>
+          </div>
+        </div>
+        <div class="item">
+          <div class="item-icon">📋</div>
+          <div class="item-text">
+            <h4>Explains legal & documentation process</h4>
+            <p>Train it with your legal PDFs. It walks clients through registration, taxes, and timelines.</p>
+          </div>
+        </div>
+        <div class="item">
+          <div class="item-icon">🔁</div>
+          <div class="item-text">
+            <h4>Never repeats itself — always consistent</h4>
+            <p>Same accurate answer every time. No tired agents, no wrong information on a bad day.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT MOCKUP -->
+      <div class="chat-mockup">
+        <div class="chat-header">
+          <div class="chat-avatar">L</div>
+          <div>
+            <div class="chat-name">Loud.ai — Prestige Homes</div>
+            <div class="chat-status"><div class="chat-status-dot"></div> AI Online</div>
+          </div>
+        </div>
+        <div class="chat-body">
+          <div class="msg user">
+            <div class="msg-bubble">Hi, I'm interested in the plots in Sector 12. What's the price per sq yard?</div>
+            <div class="msg-time">2:14 PM</div>
+          </div>
+          <div class="msg bot">
+            <div class="msg-bubble">Hello! 👋 Sector 12 plots are priced at <strong>₹4,200 per sq yard</strong> for plots above 200 sq yd, and ₹4,500 for premium corner plots. We have 18 units remaining. Would you like details on a specific size?</div>
+            <div class="msg-time">2:14 PM</div>
+          </div>
+          <div class="msg user">
+            <div class="msg-bubble">What documents do I need for registration?</div>
+            <div class="msg-time">2:15 PM</div>
+          </div>
+          <div class="msg bot">
+            <div class="msg-bubble">For registration you'll need: Aadhaar + PAN of all buyers, 2 passport photos, sale agreement, and encumbrance certificate. We handle the EC on your behalf. Stamp duty is <strong>6%</strong> in your district. Want me to walk you through the full timeline?</div>
+            <div class="msg-time">2:15 PM</div>
+          </div>
+          <div class="msg bot">
+            <div class="typing"><span></span><span></span><span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INDUSTRIES -->
+<section class="industries" id="industries">
+  <div class="container">
+    <div class="section-tag">Industries</div>
+    <h2 class="section-title">Built for every business<br>that talks to customers</h2>
+    <div class="industry-grid">
+      <div class="industry-card">
+        <div class="ind-icon">🏘️</div>
+        <div class="ind-name">Real Estate</div>
+        <div class="ind-desc">Property details, pricing, legal process, site visit scheduling</div>
+      </div>
+      <div class="industry-card">
+        <div class="ind-icon">🏥</div>
+        <div class="ind-name">Healthcare</div>
+        <div class="ind-desc">Appointments, services, insurance, pre-visit instructions</div>
+      </div>
+      <div class="industry-card">
+        <div class="ind-icon">🛒</div>
+        <div class="ind-name">E-commerce</div>
+        <div class="ind-desc">Orders, returns, product specs, shipping timelines</div>
+      </div>
+      <div class="industry-card">
+        <div class="ind-icon">🏦</div>
+        <div class="ind-name">Finance</div>
+        <div class="ind-desc">Loan eligibility, interest rates, documentation, schemes</div>
+      </div>
+      <div class="industry-card">
+        <div class="ind-icon">📚</div>
+        <div class="ind-name">Education</div>
+        <div class="ind-desc">Admissions, courses, fees, faculty, placement records</div>
+      </div>
+      <div class="industry-card">
+        <div class="ind-icon">👕</div>
+        <div class="ind-name">Laundry & Services</div>
+        <div class="ind-desc">Pricing, pickup scheduling, order status, service areas</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRAINING SOURCES -->
+<section class="train" id="train">
+  <div class="container">
+    <div class="section-tag">Training sources</div>
+    <h2 class="section-title">Feed it anything.<br>It learns everything.</h2>
+    <p class="section-sub">Upload your knowledge in any format. loud.ai ingests it, structures it, and instantly knows how to answer questions from it.</p>
+    <div class="train-sources">
+      <div class="source-card">
+        <div class="source-icon">📄</div>
+        <div class="source-name">PDF Documents</div>
+        <div class="source-desc">Brochures, rate cards, legal docs, manuals — upload and done.</div>
+      </div>
+      <div class="source-card">
+        <div class="source-icon">🔗</div>
+        <div class="source-name">Website URLs</div>
+        <div class="source-desc">Paste your website URL. AI crawls and absorbs all page content.</div>
+      </div>
+      <div class="source-card">
+        <div class="source-icon">📝</div>
+        <div class="source-name">Text Files</div>
+        <div class="source-desc">FAQs, scripts, SOPs in .txt or .doc — all supported.</div>
+      </div>
+      <div class="source-card">
+        <div class="source-icon">⚙️</div>
+        <div class="source-name">API Endpoints</div>
+        <div class="source-desc">Connect to your live systems for real-time pricing and stock data.</div>
+      </div>
+      <div class="source-card">
+        <div class="source-icon">📊</div>
+        <div class="source-name">Spreadsheets</div>
+        <div class="source-desc">CSV or Excel price lists, inventories, and data tables.</div>
+      </div>
+      <div class="source-card">
+        <div class="source-icon">🔄</div>
+        <div class="source-name">Auto re-training</div>
+        <div class="source-desc">Update your source and AI refreshes its knowledge automatically.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="container">
+    <div class="section-tag">Pricing</div>
+    <h2 class="section-title">Simple pricing.<br>Serious value.</h2>
+    <p class="section-sub">No per-seat charges. No hidden fees. Pay for what your customers use.</p>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price">₹0<span>/mo</span></div>
+        <div class="plan-desc">For businesses just getting started</div>
+        <ul class="plan-features">
+          <li><span class="feat-check">✓</span> 500 AI conversations/month</li>
+          <li><span class="feat-check">✓</span> 3 knowledge sources</li>
+          <li><span class="feat-check">✓</span> Website chat widget</li>
+          <li><span class="feat-check">✓</span> Email support</li>
+        </ul>
+        <button class="plan-btn ghost">Get started free</button>
+      </div>
+      <div class="price-card featured">
+        <div class="featured-badge">Most Popular</div>
+        <div class="plan-name">Growth</div>
+        <div class="plan-price">₹4,999<span>/mo</span></div>
+        <div class="plan-desc">For growing businesses with real volume</div>
+        <ul class="plan-features">
+          <li><span class="feat-check">✓</span> 10,000 AI conversations/month</li>
+          <li><span class="feat-check">✓</span> Unlimited knowledge sources</li>
+          <li><span class="feat-check">✓</span> WhatsApp + Web + API</li>
+          <li><span class="feat-check">✓</span> Custom AI personality</li>
+          <li><span class="feat-check">✓</span> Analytics dashboard</li>
+          <li><span class="feat-check">✓</span> Priority support</li>
+        </ul>
+        <button class="plan-btn primary">Start 14-day trial →</button>
+      </div>
+      <div class="price-card">
+        <div class="plan-name">Enterprise</div>
+        <div class="plan-price" style="font-size:36px;letter-spacing:-1px">Custom</div>
+        <div class="plan-desc">For large teams with complex needs</div>
+        <ul class="plan-features">
+          <li><span class="feat-check">✓</span> Unlimited conversations</li>
+          <li><span class="feat-check">✓</span> Custom LLM fine-tuning</li>
+          <li><span class="feat-check">✓</span> On-premise deployment</li>
+          <li><span class="feat-check">✓</span> SLA guarantee</li>
+          <li><span class="feat-check">✓</span> Dedicated success manager</li>
+          <li><span class="feat-check">✓</span> Multi-language support</li>
+        </ul>
+        <button class="plan-btn ghost">Talk to sales</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="container">
+    <div class="section-tag">Testimonials</div>
+    <h2 class="section-title">Businesses already<br>speaking louder</h2>
+    <div class="testi-grid">
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"We had 4 full-time staff just handling WhatsApp inquiries for our property projects. loud.ai replaced all of that. Our AI now handles 400+ queries a day — better than humans ever did."</div>
+        <div class="testi-author">
+          <div class="author-avatar" style="background:#00C97B">RK</div>
+          <div>
+            <div class="author-name">Rajiv Kapoor</div>
+            <div class="author-role">MD, Prestige Realty Group</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"Our laundry business had customers asking the same 10 questions repeatedly. Now loud.ai handles them all — pricing, pickup slots, service areas. It paid for itself in the first week."</div>
+        <div class="testi-author">
+          <div class="author-avatar" style="background:#5B8DEF">SP</div>
+          <div>
+            <div class="author-name">Sridhar Prasad</div>
+            <div class="author-role">Founder, Joy Washers</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card">
+        <div class="stars">★★★★★</div>
+        <div class="testi-quote">"I uploaded our entire course catalog and admission FAQ as PDFs. loud.ai now answers student queries 24/7. Enrollment inquiries converted 3x faster because students got answers instantly."</div>
+        <div class="testi-author">
+          <div class="author-avatar" style="background:#FF8C42">AN</div>
+          <div>
+            <div class="author-name">Aruna Nair</div>
+            <div class="author-role">Director, EduBridge Academy</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="cta">
+  <div class="cta-bg"></div>
+  <h2>Ready to speak <span style="color:var(--green)">louder?</span></h2>
+  <p>Join hundreds of businesses saving time and money with AI customer communication.</p>
+  <div class="cta-input-row">
+    <input class="cta-input" type="email" placeholder="Enter your work email" />
+    <a href="#" class="btn-primary" style="white-space:nowrap">Get early access →</a>
+  </div>
+  <p style="font-size:13px;color:var(--muted2);margin-top:16px;position:relative;z-index:1">Free 14-day trial · No credit card · Setup in 5 minutes</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+        <a href="#" class="logo" style="margin-bottom:14px;display:inline-flex">
+          <img src="./logo.jpeg" alt="loud.ai" style="height:30px;width:auto;object-fit:contain;" />
+        </a>
+      <p>Let your business speak for itself. AI-powered customer communication, trained on your knowledge.</p>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="#">How it works</a>
+        <a href="#">Integrations</a>
+        <a href="#">Pricing</a>
+        <a href="#">Changelog</a>
+      </div>
+      <div class="footer-col">
+        <h4>Industries</h4>
+        <a href="#">Real Estate</a>
+        <a href="#">Healthcare</a>
+        <a href="#">E-commerce</a>
+        <a href="#">Education</a>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <a href="#">About</a>
+        <a href="#">Blog</a>
+        <a href="#">Careers</a>
+        <a href="#">Contact</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 loud.ai · All rights reserved</p>
+    <div style="display:flex;gap:20px">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Security</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const href=a.getAttribute('href');
+    if(href==='#')return;
+    const target=document.querySelector(href);
+    if(target){e.preventDefault();target.scrollIntoView({behavior:'smooth',block:'start'})}
+  });
+});
+</script>
+</body>
+</html>
