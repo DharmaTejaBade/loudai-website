@@ -4,25 +4,37 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Loud.ai — Let Your Business Speak for Itself</title>
+
+<script src="https://unpkg.com/lenis@1.1.2/dist/lenis.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   :root{
-    --black:#0A0A0A;
+    --black:#050505;
     --white:#FAFAF8;
     --green:#00C97B;
     --green-dark:#00A063;
     --green-glow:rgba(0,201,123,0.15);
-    --gray:#1A1A1A;
-    --gray2:#242424;
-    --gray3:#333;
+    --gray:#111111;
+    --gray2:#1A1A1A;
+    --gray3:#2A2A2A;
     --muted:#888;
     --muted2:#555;
-    --border:rgba(255,255,255,0.07);
+    --border:rgba(255,255,255,0.08);
     --border2:rgba(255,255,255,0.12);
-    --radius:14px;
-    --radius-lg:22px;
+    --radius:16px;
+    --radius-lg:24px;
   }
-  html{scroll-behavior:smooth}
+  
+  /* Disable native smooth scroll to let Lenis handle it beautifully */
+  html.lenis, html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
   
   body{
     background:var(--black);
@@ -31,6 +43,13 @@
     font-size:16px;
     line-height:1.6;
     overflow-x:hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Global subtle noise texture for a premium dark look */
+  .noise-overlay {
+    position: fixed; inset: 0; pointer-events: none; z-index: 9999; opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   }
 
   /* NAV */
@@ -38,22 +57,19 @@
     position:fixed;top:0;left:0;right:0;z-index:100;
     display:flex;align-items:center;justify-content:space-between;
     padding:18px 40px;
-    background:rgba(10,10,10,0.85);
-    backdrop-filter:blur(20px);
+    background:rgba(5,5,5,0.6);
+    backdrop-filter:blur(24px);
+    -webkit-backdrop-filter:blur(24px);
     border-bottom:1px solid var(--border);
+    transform: translateY(-100%); /* Initial state for GSAP */
   }
  .logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-decoration: none;
+  display: flex; align-items: center; gap: 10px; text-decoration: none;
 }
-
-  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.7;transform:scale(1.3)}}
   .nav-links{display:flex;align-items:center;gap:32px}
   .nav-links a{
     color:var(--muted);text-decoration:none;font-size:14px;
-    transition:color 0.2s;
+    transition:color 0.3s;
   }
   .nav-links a:hover{color:var(--white)}
   .nav-cta{
@@ -61,9 +77,9 @@
     border:none;border-radius:8px;
     padding:10px 22px;font-size:14px;font-weight:600;
     cursor:pointer;text-decoration:none;
-    transition:background 0.2s,transform 0.15s;
+    transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   }
-  .nav-cta:hover{background:var(--green-dark);transform:translateY(-1px)}
+  .nav-cta:hover{background:var(--green-dark);transform:translateY(-2px); box-shadow: 0 4px 15px rgba(0,201,123,0.3);}
 
   /* HERO */
   .hero{
@@ -77,454 +93,568 @@
   .hero-bg{
     position:absolute;inset:0;pointer-events:none;
     background:
-      radial-gradient(ellipse 70% 50% at 50% -10%, rgba(0,201,123,0.12) 0%, transparent 70%),
-      radial-gradient(ellipse 40% 30% at 20% 80%, rgba(0,201,123,0.05) 0%, transparent 60%);
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(0,201,123,0.15) 0%, transparent 70%);
+  }
+  .hero-glow {
+    position: absolute; width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,201,123,0.1) 0%, transparent 70%);
+    border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    pointer-events: none; filter: blur(60px);
   }
   .hero-badge{
     display:inline-flex;align-items:center;gap:8px;
-    background:rgba(0,201,123,0.08);
-    border:1px solid rgba(0,201,123,0.25);
+    background:rgba(0,201,123,0.05);
+    border:1px solid rgba(0,201,123,0.2);
     border-radius:100px;
     padding:6px 16px;
     font-size:13px;color:var(--green);
     margin-bottom:32px;
     position:relative;z-index:1;
+    backdrop-filter: blur(10px);
+    opacity: 0; /* For GSAP */
   }
   .badge-dot{
     width:6px;height:6px;border-radius:50%;
     background:var(--green);
-    animation:pulse 2s ease-in-out infinite;
+    box-shadow: 0 0 10px var(--green);
+    animation: pulse 2s infinite;
   }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  
   .hero h1{        
-    font-weight: 600;
-    letter-spacing: 1px;
-    line-height: 1.0;
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1.05;
     margin-bottom: 24px;
     position: relative;
     z-index: 1;
     max-width: 900px;
-    font-size: 47px;
+    font-size: clamp(40px, 6vw, 64px);
+    opacity: 0; /* For GSAP */
   }
-  .hero h1 .accent{color:var(--green)}
+.hero h1 .accent {
+    background: linear-gradient(135deg, #00C97B 0%, #007A4B 100%);
+    -webkit-background-clip: text;
+    background-clip: text; /* Add this standard property */
+    -webkit-text-fill-color: transparent;
+}
   .hero p{
     font-size:clamp(17px,2.5vw,21px);
     color:var(--muted);
-    max-width:580px;
+    max-width:600px;
     margin-bottom:48px;
     position:relative;z-index:1;
     line-height:1.7;
+    opacity: 0; /* For GSAP */
   }
   .hero-btns{
     display:flex;align-items:center;gap:16px;
     flex-wrap:wrap;justify-content:center;
     position:relative;z-index:1;
+    opacity: 0; /* For GSAP */
   }
+  
   .btn-primary{
+    position: relative; overflow: hidden;
     background:var(--green);color:var(--black);
-    border:none;border-radius:10px;
-    padding:16px 32px;font-size:16px;font-weight:700;
+    border:none;border-radius:12px;
+    padding:16px 36px;font-size:16px;font-weight:700;
     cursor:pointer;text-decoration:none;
-    transition:all 0.2s;
+    transition:all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
     box-shadow:0 0 0 0 rgba(0,201,123,0.4);
+    z-index: 1;
+  }
+  .btn-primary::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(rgba(255,255,255,0.2), transparent);
+    z-index: -1; transition: opacity 0.3s; opacity: 0;
   }
   .btn-primary:hover{
-    background:var(--green-dark);
-    transform:translateY(-2px);
-    box-shadow:0 8px 30px rgba(0,201,123,0.25);
+    transform:translateY(-4px);
+    box-shadow:0 15px 35px -10px rgba(0,201,123,0.6);
   }
+  .btn-primary:hover::before { opacity: 1; }
+  
   .btn-ghost{
-    background:transparent;
+    background:rgba(255,255,255,0.02);
     color:var(--white);
     border:1px solid var(--border2);
-    border-radius:10px;
-    padding:16px 32px;font-size:16px;font-weight:500;
+    border-radius:12px;
+    padding:16px 36px;font-size:16px;font-weight:500;
     cursor:pointer;text-decoration:none;
-    transition:all 0.2s;
+    transition:all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    backdrop-filter: blur(10px);
   }
-  .btn-ghost:hover{border-color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.04)}
+  .btn-ghost:hover{
+    border-color:rgba(255,255,255,0.5);
+    background:rgba(255,255,255,0.08);
+    transform:translateY(-4px);
+  }
 
   /* STATS BAR */
   .stats-bar{
     display:flex;align-items:center;justify-content:center;
-    gap:0;
     border-top:1px solid var(--border);
     border-bottom:1px solid var(--border);
-    background:var(--gray);
+    background:rgba(17,17,17,0.5);
+    backdrop-filter: blur(20px);
     flex-wrap:wrap;
+    position: relative; z-index: 2;
   }
   .stat-item{
-    flex:1;min-width:160px;
-    padding:32px 40px;
+    flex:1;min-width:200px;
+    padding:40px;
     text-align:center;
     border-right:1px solid var(--border);
   }
   .stat-item:last-child{border-right:none}
   .stat-num{
-    font-size:40px;font-weight:800;
-    color:var(--green);letter-spacing:-1px;
+    font-size:48px;font-weight:800;
+    color:var(--green);letter-spacing:-2px;
     line-height:1;
-    margin-bottom:6px;
+    margin-bottom:8px;
+    text-shadow: 0 0 20px rgba(0,201,123,0.3);
   }
-  .stat-label{font-size:13px;color:var(--muted)}
+  .stat-label{font-size:14px;color:var(--muted); font-weight: 500;}
 
   /* SECTIONS */
-  section{padding:100px 24px}
-  .container{max-width:1100px;margin:0 auto}
+  section{padding:120px 24px; position: relative;}
+  .container{max-width:1200px;margin:0 auto}
   .section-tag{
     display:inline-block;
-    font-size:12px;font-weight:600;letter-spacing:1.5px;
+    font-size:12px;font-weight:700;letter-spacing:2px;
     text-transform:uppercase;
     color:var(--green);
-    margin-bottom:16px;
+    margin-bottom:20px;
+    background: rgba(0,201,123,0.1);
+    padding: 6px 16px;
+    border-radius: 100px;
   }
   .section-title{
-    font-size:clamp(32px,5vw,52px);
+    font-size:clamp(36px,5vw,56px);
     font-weight:800;letter-spacing:-1.5px;
     line-height:1.1;
-    margin-bottom:16px;
+    margin-bottom:20px;
   }
   .section-sub{
     font-size:18px;color:var(--muted);
-    max-width:560px;line-height:1.7;
+    max-width:600px;line-height:1.7;
   }
 
   /* HOW IT WORKS */
   .how{background:var(--black)}
   .steps{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-    gap:2px;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:24px;
     margin-top:64px;
-    border:1px solid var(--border);
-    border-radius:var(--radius-lg);
-    overflow:hidden;
   }
   .step{
     background:var(--gray);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
     padding:40px 32px;
     position:relative;
-    transition:background 0.2s;
+    transition:all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
   }
-  .step:hover{background:var(--gray2)}
+  .step:hover{
+    background:var(--gray2);
+    border-color: rgba(255,255,255,0.15);
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+  }
   .step-num{
-    font-size:11px;font-weight:700;letter-spacing:2px;
-    color:var(--green);opacity:0.7;
-    margin-bottom:20px;
+    font-size:12px;font-weight:700;letter-spacing:2px;
+    color:var(--green);
+    margin-bottom:24px;
   }
   .step-icon{
-    width:48px;height:48px;
-    border-radius:12px;
-    background:var(--green-glow);
-    border:1px solid rgba(0,201,123,0.2);
+    width:56px;height:56px;
+    border-radius:16px;
+    background:linear-gradient(135deg, rgba(0,201,123,0.2), rgba(0,201,123,0.05));
+    border:1px solid rgba(0,201,123,0.3);
     display:flex;align-items:center;justify-content:center;
-    font-size:22px;
-    margin-bottom:20px;
+    font-size:24px;
+    margin-bottom:24px;
+    transition: transform 0.4s ease;
   }
-  .step h3{font-size:18px;font-weight:700;margin-bottom:10px;letter-spacing:-0.3px}
-  .step p{font-size:14px;color:var(--muted);line-height:1.6}
+  .step:hover .step-icon { transform: scale(1.1) rotate(-5deg); border-color: var(--green); }
+  .step h3{font-size:20px;font-weight:700;margin-bottom:12px;letter-spacing:-0.5px}
+  .step p{font-size:15px;color:var(--muted);line-height:1.6}
 
   /* USE CASE */
-  .usecase{background:var(--gray)}
+  .usecase{
+    background:linear-gradient(to bottom, var(--gray), var(--black));
+    border-top: 1px solid var(--border);
+  }
   .usecase-grid{
     display:grid;
     grid-template-columns:1fr 1fr;
-    gap:60px;
+    gap:80px;
     align-items:center;
     margin-top:64px;
   }
-  @media(max-width:768px){.usecase-grid{grid-template-columns:1fr}}
+  @media(max-width:900px){.usecase-grid{grid-template-columns:1fr; gap: 40px;}}
   .usecase-text .item{
-    display:flex;gap:16px;
-    margin-bottom:32px;
+    display:flex;gap:20px;
+    margin-bottom:36px;
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    transition: all 0.3s ease;
+  }
+  .usecase-text .item:hover {
+    background: rgba(255,255,255,0.03);
+    border-color: var(--border);
+    transform: translateX(10px);
   }
   .item-icon{
-    width:40px;height:40px;flex-shrink:0;
-    border-radius:10px;
+    width:48px;height:48px;flex-shrink:0;
+    border-radius:12px;
     background:var(--green-glow);
-    border:1px solid rgba(0,201,123,0.2);
+    border:1px solid rgba(0,201,123,0.3);
     display:flex;align-items:center;justify-content:center;
-    font-size:18px;margin-top:2px;
+    font-size:20px;
   }
-  .item-text h4{font-size:16px;font-weight:700;margin-bottom:6px}
-  .item-text p{font-size:14px;color:var(--muted);line-height:1.6}
+  .item-text h4{font-size:18px;font-weight:700;margin-bottom:8px}
+  .item-text p{font-size:15px;color:var(--muted);line-height:1.6}
 
-  /* CHAT MOCKUP */
+  /* ADVANCED CHAT MOCKUP */
+  .chat-wrapper {
+    position: relative;
+    padding: 20px;
+  }
+  .chat-wrapper::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at center, rgba(0,201,123,0.15) 0%, transparent 60%);
+    filter: blur(40px); z-index: 0;
+  }
   .chat-mockup{
-    background:var(--gray2);
+    position: relative; z-index: 1;
+    background:rgba(20,20,20,0.8);
+    backdrop-filter: blur(20px);
     border:1px solid var(--border2);
     border-radius:var(--radius-lg);
     overflow:hidden;
-    box-shadow:0 40px 80px rgba(0,0,0,0.4);
+    box-shadow:0 30px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.05) inset;
   }
   .chat-header{
-    background:var(--gray);
-    padding:16px 20px;
+    background:rgba(30,30,30,0.6);
+    padding:20px 24px;
     border-bottom:1px solid var(--border);
-    display:flex;align-items:center;gap:12px;
+    display:flex;align-items:center;gap:16px;
   }
   .chat-avatar{
-    width:36px;height:36px;border-radius:50%;
-    background:var(--green);
+    width:40px;height:40px;border-radius:50%;
+    background:linear-gradient(135deg, var(--green), #007A4B);
     display:flex;align-items:center;justify-content:center;
-    font-size:14px;font-weight:700;color:var(--black);
+    font-size:16px;font-weight:700;color:var(--black);
     flex-shrink:0;
   }
-  .chat-name{font-size:14px;font-weight:600}
-  .chat-status{font-size:12px;color:var(--green);display:flex;align-items:center;gap:5px}
-  .chat-status-dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
-  .chat-body{padding:20px;display:flex;flex-direction:column;gap:14px;min-height:320px}
-  .msg{display:flex;flex-direction:column;max-width:85%}
+  .chat-name{font-size:15px;font-weight:600; color:var(--white);}
+  .chat-status{font-size:12px;color:var(--green);display:flex;align-items:center;gap:6px; margin-top:2px;}
+  .chat-status-dot{width:8px;height:8px;border-radius:50%;background:var(--green); box-shadow: 0 0 8px var(--green);}
+  .chat-body{padding:24px;display:flex;flex-direction:column;gap:16px;min-height:360px;}
+  
+  /* Chat bubbles are hidden by default, GSAP will reveal them */
+  .msg{display:flex;flex-direction:column;max-width:85%; opacity: 0; transform: translateY(20px);} 
   .msg.bot{align-self:flex-start;align-items:flex-start}
   .msg.user{align-self:flex-end;align-items:flex-end}
   .msg-bubble{
-    padding:12px 16px;
-    border-radius:16px;
-    font-size:13.5px;line-height:1.5;
+    padding:14px 18px;
+    border-radius:18px;
+    font-size:14.5px;line-height:1.5;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
   }
   .msg.bot .msg-bubble{
-    background:var(--gray);
+    background:var(--gray3);
     border:1px solid var(--border2);
     border-bottom-left-radius:4px;
     color:var(--white);
   }
   .msg.user .msg-bubble{
-    background:var(--green);
+    background:linear-gradient(135deg, var(--green), #00A063);
     color:var(--black);
     font-weight:500;
     border-bottom-right-radius:4px;
   }
-  .msg-time{font-size:11px;color:var(--muted);margin-top:4px;padding:0 4px}
-  .typing{display:flex;gap:4px;padding:12px 16px;background:var(--gray);border:1px solid var(--border2);border-radius:16px;border-bottom-left-radius:4px;width:fit-content}
-  .typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:typing 1.2s infinite}
-  .typing span:nth-child(2){animation-delay:0.2s}
-  .typing span:nth-child(3){animation-delay:0.4s}
-  @keyframes typing{0%,60%,100%{transform:translateY(0);opacity:0.4}30%{transform:translateY(-5px);opacity:1}}
+  .msg-time{font-size:11px;color:var(--muted);margin-top:6px;padding:0 6px}
+  .typing-indicator {
+    display: flex; gap: 4px; padding: 14px 18px; background: var(--gray3);
+    border: 1px solid var(--border2); border-radius: 18px; border-bottom-left-radius: 4px; width: fit-content;
+    opacity: 0; /* Handled by GSAP */
+  }
+  .typing-indicator span {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--muted);
+    animation: typing 1s infinite ease-in-out;
+  }
+  .typing-indicator span:nth-child(1) { animation-delay: 0s; }
+  .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing { 0%, 100% { transform: translateY(0); opacity: 0.5; } 50% { transform: translateY(-4px); opacity: 1; } }
 
   /* INDUSTRIES */
   .industries{background:var(--black)}
   .industry-grid{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-    gap:2px;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:20px;
     margin-top:60px;
-    border:1px solid var(--border);
-    border-radius:var(--radius-lg);
-    overflow:hidden;
   }
   .industry-card{
     background:var(--gray);
-    padding:32px 24px;
-    transition:background 0.2s;
-    cursor:default;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding:36px 24px;
+    transition:all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    position: relative; overflow: hidden;
   }
-  .industry-card:hover{background:var(--gray2)}
-  .ind-icon{font-size:28px;margin-bottom:14px}
-  .ind-name{font-size:15px;font-weight:700;margin-bottom:6px}
-  .ind-desc{font-size:12px;color:var(--muted);line-height:1.5}
+  .industry-card::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at top right, rgba(0,201,123,0.1), transparent 50%);
+    opacity: 0; transition: opacity 0.4s;
+  }
+  .industry-card:hover{
+    transform: translateY(-8px);
+    border-color: rgba(0,201,123,0.3);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  }
+  .industry-card:hover::before { opacity: 1; }
+  .ind-icon{font-size:32px;margin-bottom:20px; display:inline-block; transition: transform 0.4s;}
+  .industry-card:hover .ind-icon { transform: scale(1.1) rotate(5deg); }
+  .ind-name{font-size:18px;font-weight:700;margin-bottom:10px}
+  .ind-desc{font-size:14px;color:var(--muted);line-height:1.6}
 
   /* TRAIN */
   .train{background:var(--gray)}
   .train-sources{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
-    gap:16px;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:24px;
     margin-top:60px;
   }
   .source-card{
-    background:var(--gray2);
+    background:var(--black);
     border:1px solid var(--border);
-    border-radius:var(--radius);
-    padding:28px 24px;
-    transition:all 0.2s;
-    cursor:default;
+    border-radius:var(--radius-lg);
+    padding:32px 28px;
+    transition:all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    position: relative;
   }
   .source-card:hover{
-    border-color:rgba(0,201,123,0.3);
-    background:rgba(0,201,123,0.03);
-    transform:translateY(-2px);
+    border-color:var(--green);
+    transform:translateY(-8px);
+    box-shadow: 0 15px 35px rgba(0,201,123,0.1);
   }
   .source-icon{
-    width:44px;height:44px;
+    width:48px;height:48px;
     border-radius:12px;
-    background:var(--green-glow);
-    border:1px solid rgba(0,201,123,0.2);
+    background:var(--gray2);
+    border:1px solid var(--border2);
     display:flex;align-items:center;justify-content:center;
     font-size:20px;
-    margin-bottom:16px;
+    margin-bottom:20px;
+    transition: all 0.3s;
   }
-  .source-name{font-size:15px;font-weight:700;margin-bottom:8px}
-  .source-desc{font-size:13px;color:var(--muted);line-height:1.5}
+  .source-card:hover .source-icon {
+    background: var(--green-glow);
+    border-color: rgba(0,201,123,0.4);
+    color: var(--green);
+  }
+  .source-name{font-size:16px;font-weight:700;margin-bottom:10px}
+  .source-desc{font-size:14px;color:var(--muted);line-height:1.6}
 
   /* PRICING */
   .pricing{background:var(--black)}
   .pricing-grid{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
-    gap:16px;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:24px;
     margin-top:60px;
   }
   .price-card{
     background:var(--gray);
     border:1px solid var(--border);
     border-radius:var(--radius-lg);
-    padding:36px 32px;
+    padding:48px 40px;
     position:relative;
-    transition:border-color 0.2s;
+    transition:all 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    display: flex; flex-direction: column;
   }
-  .price-card:hover{border-color:var(--border2)}
+  .price-card:hover{
+    border-color:var(--border2);
+    transform: translateY(-8px);
+  }
   .price-card.featured{
-    border-color:rgba(0,201,123,0.4);
-    background:linear-gradient(145deg,rgba(0,201,123,0.05),var(--gray));
+    border-color:rgba(0,201,123,0.5);
+    background:linear-gradient(180deg, rgba(0,201,123,0.05) 0%, var(--gray) 100%);
+    box-shadow: 0 20px 50px rgba(0,201,123,0.1);
   }
   .featured-badge{
-    position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+    position:absolute;top:-14px;left:50%;transform:translateX(-50%);
     background:var(--green);color:var(--black);
-    font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
-    padding:4px 14px;border-radius:100px;
+    font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;
+    padding:6px 20px;border-radius:100px;
     white-space:nowrap;
+    box-shadow: 0 4px 10px rgba(0,201,123,0.4);
   }
-  .plan-name{font-size:14px;font-weight:600;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+  .plan-name{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:1.5px}
   .plan-price{
-    font-size:52px;font-weight:800;letter-spacing:-2px;
-    line-height:1;margin-bottom:4px;
+    font-size:56px;font-weight:800;letter-spacing:-2px;
+    line-height:1;margin-bottom:8px;
   }
   .plan-price span{font-size:20px;font-weight:500;color:var(--muted);letter-spacing:0}
-  .plan-desc{font-size:14px;color:var(--muted);margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid var(--border)}
-  .plan-features{list-style:none;margin-bottom:32px}
+  .plan-desc{font-size:15px;color:var(--muted);margin-bottom:32px;padding-bottom:32px;border-bottom:1px solid var(--border)}
+  .plan-features{list-style:none;margin-bottom:40px; flex-grow: 1;}
   .plan-features li{
-    font-size:14px;padding:8px 0;
-    display:flex;align-items:center;gap:10px;
-    border-bottom:1px solid var(--border);
-    color:#ccc;
+    font-size:15px;padding:10px 0;
+    display:flex;align-items:center;gap:12px;
+    color:#ddd;
   }
-  .plan-features li:last-child{border-bottom:none}
-  .feat-check{color:var(--green);font-size:16px;flex-shrink:0}
+  .feat-check{
+    color:var(--green);font-size:14px;flex-shrink:0;
+    background: rgba(0,201,123,0.1); width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+  }
   .plan-btn{
-    width:100%;padding:14px;
-    border-radius:10px;
-    font-size:15px;font-weight:700;
-    cursor:pointer;transition:all 0.2s;
+    width:100%;padding:16px;
+    border-radius:12px;
+    font-size:16px;font-weight:700;
+    cursor:pointer;transition:all 0.3s ease;
     text-align:center;border:none;
   }
-  .plan-btn.primary{background:var(--green);color:var(--black)}
-  .plan-btn.primary:hover{background:var(--green-dark);transform:translateY(-1px)}
-  .plan-btn.ghost{background:transparent;color:var(--white);border:1px solid var(--border2)}
-  .plan-btn.ghost:hover{border-color:var(--border);background:rgba(255,255,255,0.04)}
+  .plan-btn.primary{
+    background:var(--green);color:var(--black);
+    box-shadow: 0 4px 15px rgba(0,201,123,0.3);
+  }
+  .plan-btn.primary:hover{background:var(--green-dark);transform:translateY(-2px); box-shadow: 0 8px 25px rgba(0,201,123,0.4);}
+  .plan-btn.ghost{background:rgba(255,255,255,0.03);color:var(--white);border:1px solid var(--border2)}
+  .plan-btn.ghost:hover{border-color:var(--border);background:rgba(255,255,255,0.08); transform: translateY(-2px);}
 
   /* TESTIMONIALS */
   .testimonials{background:var(--gray)}
   .testi-grid{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
-    gap:16px;
+    grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+    gap:24px;
     margin-top:60px;
   }
   .testi-card{
-    background:var(--gray2);
+    background:var(--black);
     border:1px solid var(--border);
     border-radius:var(--radius-lg);
-    padding:32px;
+    padding:40px;
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .testi-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(255,255,255,0.15);
   }
   .testi-quote{
-    font-size:15px;line-height:1.7;
-    color:#ddd;margin-bottom:24px;
-    font-style:italic;
+    font-size:16px;line-height:1.8;
+    color:#ddd;margin-bottom:32px;
   }
-  .testi-author{display:flex;align-items:center;gap:12px}
+  .testi-author{display:flex;align-items:center;gap:16px}
   .author-avatar{
-    width:40px;height:40px;border-radius:50%;
+    width:48px;height:48px;border-radius:50%;
     display:flex;align-items:center;justify-content:center;
-    font-size:14px;font-weight:700;color:var(--black);
+    font-size:16px;font-weight:700;color:var(--black);
     flex-shrink:0;
   }
-  .author-name{font-size:14px;font-weight:700}
-  .author-role{font-size:12px;color:var(--muted)}
-  .stars{color:var(--green);font-size:13px;margin-bottom:16px;letter-spacing:2px}
+  .author-name{font-size:15px;font-weight:700}
+  .author-role{font-size:13px;color:var(--muted)}
+  .stars{color:var(--green);font-size:16px;margin-bottom:20px;letter-spacing:4px}
 
   /* CTA */
   .cta-section{
     background:var(--black);
-    padding:120px 24px;
+    padding:160px 24px;
     text-align:center;
     position:relative;overflow:hidden;
+    border-top: 1px solid var(--border);
   }
   .cta-bg{
     position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(ellipse 60% 60% at 50% 50%, rgba(0,201,123,0.08) 0%, transparent 70%);
+    background:radial-gradient(ellipse 70% 70% at 50% 50%, rgba(0,201,123,0.1) 0%, transparent 70%);
   }
   .cta-section h2{
-    font-size:clamp(36px,6vw,64px);
-    font-weight:800;letter-spacing:-2px;
+    font-size:clamp(40px,7vw,72px);
+    font-weight:800;letter-spacing:-2.5px;
     line-height:1.05;
-    margin-bottom:20px;
+    margin-bottom:24px;
     position:relative;z-index:1;
   }
   .cta-section p{
-    font-size:18px;color:var(--muted);
-    max-width:500px;margin:0 auto 40px;
+    font-size:20px;color:var(--muted);
+    max-width:540px;margin:0 auto 48px;
     position:relative;z-index:1;
   }
   .cta-input-row{
     display:flex;gap:12px;
-    max-width:440px;margin:0 auto;
+    max-width:480px;margin:0 auto;
     position:relative;z-index:1;
     flex-wrap:wrap;justify-content:center;
   }
   .cta-input{
-    flex:1;min-width:220px;
-    background:var(--gray);
+    flex:1;min-width:240px;
+    background:rgba(255,255,255,0.03);
     border:1px solid var(--border2);
-    border-radius:10px;
-    padding:14px 18px;
-    font-size:15px;color:var(--white);
+    border-radius:12px;
+    padding:16px 20px;
+    font-size:16px;color:var(--white);
     outline:none;
-    transition:border-color 0.2s;
+    transition:all 0.3s;
+    backdrop-filter: blur(10px);
   }
-  .cta-input:focus{border-color:rgba(0,201,123,0.5)}
+  .cta-input:focus{border-color:var(--green); background:rgba(255,255,255,0.05);}
   .cta-input::placeholder{color:var(--muted2)}
 
   /* FOOTER */
   footer{
     background:var(--gray);
     border-top:1px solid var(--border);
-    padding:60px 40px 40px;
+    padding:80px 40px 40px;
   }
   .footer-top{
     display:flex;justify-content:space-between;
-    gap:40px;flex-wrap:wrap;
-    margin-bottom:48px;
+    gap:60px;flex-wrap:wrap;
+    margin-bottom:60px;
+    max-width: 1200px; margin: 0 auto 60px;
   }
-  .footer-brand .logo{margin-bottom:14px}
-  .footer-brand p{font-size:14px;color:var(--muted);max-width:260px;line-height:1.6}
-  .footer-links{display:flex;gap:60px;flex-wrap:wrap}
-  .footer-col h4{font-size:13px;font-weight:700;color:var(--white);margin-bottom:16px;text-transform:uppercase;letter-spacing:1px}
-  .footer-col a{display:block;font-size:14px;color:var(--muted);text-decoration:none;margin-bottom:10px;transition:color 0.2s}
-  .footer-col a:hover{color:var(--white)}
+  .footer-brand .logo{margin-bottom:20px}
+  .footer-brand p{font-size:15px;color:var(--muted);max-width:300px;line-height:1.7}
+  .footer-links{display:flex;gap:80px;flex-wrap:wrap}
+  .footer-col h4{font-size:14px;font-weight:700;color:var(--white);margin-bottom:20px;text-transform:uppercase;letter-spacing:1.5px}
+  .footer-col a{display:block;font-size:15px;color:var(--muted);text-decoration:none;margin-bottom:12px;transition:all 0.3s}
+  .footer-col a:hover{color:var(--green); transform: translateX(4px);}
   .footer-bottom{
+    max-width: 1200px; margin: 0 auto;
     display:flex;justify-content:space-between;align-items:center;
-    padding-top:24px;border-top:1px solid var(--border);
-    flex-wrap:wrap;gap:12px;
+    padding-top:32px;border-top:1px solid var(--border);
+    flex-wrap:wrap;gap:16px;
   }
-  .footer-bottom p{font-size:13px;color:var(--muted2)}
-  .footer-bottom a{color:var(--green);text-decoration:none;font-size:13px}
+  .footer-bottom p{font-size:14px;color:var(--muted)}
+  .footer-bottom a{color:var(--white);text-decoration:none;font-size:14px; transition: color 0.3s;}
+  .footer-bottom a:hover { color: var(--green); }
 
-  @media(max-width:600px){
-    nav{padding:14px 20px}
+  @media(max-width:768px){
+    nav{padding:16px 24px}
     .nav-links{display:none}
-    section{padding:70px 20px}
-    .stat-item{padding:24px 20px}
-    .usecase-grid{grid-template-columns:1fr}
-    footer{padding:40px 20px 32px}
-    .footer-top{flex-direction:column}
+    section{padding:80px 20px}
+    .stat-item{min-width: 50%; padding: 30px 20px;}
+    footer{padding:60px 24px 32px}
+    .footer-links { gap: 40px; }
   }
 </style>
 </head>
 <body>
 
-<!-- NAV -->
-<nav>
+<div class="noise-overlay"></div>
+
+<nav class="gsap-nav">
   <a href="#" class="logo">
-    <img src="./logo.jpg" alt="loud.ai" style="height:96px;width:auto;object-fit:contain;border-radius:50%;" />
+    <img src="./logo.jpg" alt="loud.ai" style="height:40px;width:auto;object-fit:contain;border-radius:50%;" />
   </a>
   <div class="nav-links">
     <a href="#how">How it works</a>
@@ -535,67 +665,65 @@
   <a href="#cta" class="nav-cta">Start free →</a>
 </nav>
 
-<!-- HERO -->
-<section class="hero">
+<section class="hero gsap-hero">
   <div class="hero-bg"></div>
-  <div class="hero-badge">
+  <div class="hero-glow"></div>
+  <div class="hero-badge gsap-hero-item">
     <div class="badge-dot"></div>
     AI-powered customer communication — now live
   </div>
-  <h1>Don't just answer the customer.<br><span class="accent">Speak volumes by speaking with Our Loud.ai.</span></h1>
-  <p>Train an AI on your knowledge. Deploy it across every customer conversation. No human needed — 24/7, instant, accurate.</p>
-  <div class="hero-btns">
+  <h1 class="gsap-hero-item">Don't just answer the customer.<br><span class="accent">Speak volumes by speaking with Our Loud.ai.</span></h1>
+  <p class="gsap-hero-item">Train an AI on your knowledge. Deploy it across every customer conversation. No human needed — 24/7, instant, accurate.</p>
+  <div class="hero-btns gsap-hero-item">
     <a href="#cta" class="btn-primary">Get started free →</a>
     <a href="#how" class="btn-ghost">See how it works</a>
   </div>
 </section>
 
-<!-- STATS -->
-<div class="stats-bar">
-  <div class="stat-item">
+<div class="stats-bar gsap-section">
+  <div class="stat-item gsap-fade-up">
     <div class="stat-num">90%</div>
     <div class="stat-label">Reduction in support staff costs</div>
   </div>
-  <div class="stat-item">
+  <div class="stat-item gsap-fade-up">
     <div class="stat-num">&lt;2s</div>
     <div class="stat-label">Average AI response time</div>
   </div>
-  <div class="stat-item">
+  <div class="stat-item gsap-fade-up">
     <div class="stat-num">24/7</div>
     <div class="stat-label">Always-on, never sleeps</div>
   </div>
-  <div class="stat-item">
+  <div class="stat-item gsap-fade-up">
     <div class="stat-num">10+</div>
     <div class="stat-label">Training source formats</div>
   </div>
 </div>
 
-<!-- HOW IT WORKS -->
-<section class="how" id="how">
+<section class="how gsap-section" id="how">
   <div class="container">
-    <div class="section-tag">How it works</div>
-    <h2 class="section-title">Three steps to an<br>AI that knows everything</h2>
-    <p class="section-sub">No developers. No months of setup. Train your AI like you'd brief a new employee — just share what you know.</p>
+    <div class="section-tag gsap-fade-up">How it works</div>
+    <h2 class="section-title gsap-fade-up">Three steps to an<br>AI that knows everything</h2>
+    <p class="section-sub gsap-fade-up">No developers. No months of setup. Train your AI like you'd brief a new employee — just share what you know.</p>
     <div class="steps">
-      <div class="step">
+      <div class="step gsap-stagger-card">
         <div class="step-num">01</div>
         <div class="step-icon">📂</div>
         <h3>Upload your knowledge</h3>
         <p>Feed loud.ai your PDFs, URLs, text files, API docs, or raw text. It reads everything and builds a complete knowledge base.</p>
       </div>
-      <div class="step">
+      <div class="step gsap-stagger-card">
         <div class="step-num">02</div>
         <div class="step-icon">⚡</div>
         <h3>AI learns your business</h3>
         <p>Our LLM engine processes your content, understands context, and learns to answer in your brand voice — accurately every time.</p>
       </div>
-      <div class="step">
+      <div class="step gsap-stagger-card">
         <div class="step-num">03</div>
         <div class="step-icon">💬</div>
         <h3>Deploy to customers</h3>
         <p>Embed on your website, WhatsApp, or any channel. Customers chat, AI answers instantly — no queues, no wait times.</p>
       </div>
-      <div class="step">
+      <div class="step gsap-stagger-card">
         <div class="step-num">04</div>
         <div class="step-icon">📈</div>
         <h3>Improve over time</h3>
@@ -605,29 +733,28 @@
   </div>
 </section>
 
-<!-- USE CASE DEMO -->
-<section class="usecase">
+<section class="usecase gsap-section">
   <div class="container">
     <div class="usecase-grid">
       <div class="usecase-text">
-        <div class="section-tag">Real example</div>
-        <h2 class="section-title">Real estate. 100 clients.<br>Zero support agents.</h2>
-        <p class="section-sub" style="margin-bottom:36px">A property firm trains loud.ai on plot details, pricing, legal docs, and FAQs. Every client gets instant, expert answers — day or night.</p>
-        <div class="item">
+        <div class="section-tag gsap-fade-up">Real example</div>
+        <h2 class="section-title gsap-fade-up">Real estate. 100 clients.<br>Zero support agents.</h2>
+        <p class="section-sub gsap-fade-up" style="margin-bottom:40px">A property firm trains loud.ai on plot details, pricing, legal docs, and FAQs. Every client gets instant, expert answers — day or night.</p>
+        <div class="item gsap-fade-up">
           <div class="item-icon">🏠</div>
           <div class="item-text">
             <h4>Answers property questions instantly</h4>
             <p>Plot size, location, price, amenities — AI knows it all from your uploaded documents.</p>
           </div>
         </div>
-        <div class="item">
+        <div class="item gsap-fade-up">
           <div class="item-icon">📋</div>
           <div class="item-text">
             <h4>Explains legal & documentation process</h4>
             <p>Train it with your legal PDFs. It walks clients through registration, taxes, and timelines.</p>
           </div>
         </div>
-        <div class="item">
+        <div class="item gsap-fade-up">
           <div class="item-icon">🔁</div>
           <div class="item-text">
             <h4>Never repeats itself — always consistent</h4>
@@ -636,34 +763,38 @@
         </div>
       </div>
 
-      <!-- CHAT MOCKUP -->
-      <div class="chat-mockup">
-        <div class="chat-header">
-          <div class="chat-avatar">L</div>
-          <div>
-            <div class="chat-name">Loud.ai — Prestige Homes</div>
-            <div class="chat-status"><div class="chat-status-dot"></div> AI Online</div>
+      <div class="chat-wrapper gsap-fade-up">
+        <div class="chat-mockup" id="demo-chat">
+          <div class="chat-header">
+            <div class="chat-avatar">L</div>
+            <div>
+              <div class="chat-name">Loud.ai — Prestige Homes</div>
+              <div class="chat-status"><div class="chat-status-dot"></div> AI Online</div>
+            </div>
           </div>
-        </div>
-        <div class="chat-body">
-          <div class="msg user">
-            <div class="msg-bubble">Hi, I'm interested in the plots in Sector 12. What's the price per sq yard?</div>
-            <div class="msg-time">2:14 PM</div>
-          </div>
-          <div class="msg bot">
-            <div class="msg-bubble">Hello! 👋 Sector 12 plots are priced at <strong>₹4,200 per sq yard</strong> for plots above 200 sq yd, and ₹4,500 for premium corner plots. We have 18 units remaining. Would you like details on a specific size?</div>
-            <div class="msg-time">2:14 PM</div>
-          </div>
-          <div class="msg user">
-            <div class="msg-bubble">What documents do I need for registration?</div>
-            <div class="msg-time">2:15 PM</div>
-          </div>
-          <div class="msg bot">
-            <div class="msg-bubble">For registration you'll need: Aadhaar + PAN of all buyers, 2 passport photos, sale agreement, and encumbrance certificate. We handle the EC on your behalf. Stamp duty is <strong>6%</strong> in your district. Want me to walk you through the full timeline?</div>
-            <div class="msg-time">2:15 PM</div>
-          </div>
-          <div class="msg bot">
-            <div class="typing"><span></span><span></span><span></span></div>
+          <div class="chat-body">
+            <div class="msg user chat-msg">
+              <div class="msg-bubble">Hi, I'm interested in the plots in Sector 12. What's the price per sq yard?</div>
+              <div class="msg-time">2:14 PM</div>
+            </div>
+            
+            <div class="typing-indicator chat-typing" id="typing1"><span></span><span></span><span></span></div>
+            
+            <div class="msg bot chat-msg">
+              <div class="msg-bubble">Hello! 👋 Sector 12 plots are priced at <strong>₹4,200 per sq yard</strong> for plots above 200 sq yd, and ₹4,500 for premium corner plots. We have 18 units remaining. Would you like details on a specific size?</div>
+              <div class="msg-time">2:14 PM</div>
+            </div>
+            <div class="msg user chat-msg">
+              <div class="msg-bubble">What documents do I need for registration?</div>
+              <div class="msg-time">2:15 PM</div>
+            </div>
+            
+            <div class="typing-indicator chat-typing" id="typing2"><span></span><span></span><span></span></div>
+            
+            <div class="msg bot chat-msg">
+              <div class="msg-bubble">For registration you'll need: Aadhaar + PAN of all buyers, 2 passport photos, sale agreement, and encumbrance certificate. We handle the EC on your behalf. Stamp duty is <strong>6%</strong> in your district. Want me to walk you through the full timeline?</div>
+              <div class="msg-time">2:15 PM</div>
+            </div>
           </div>
         </div>
       </div>
@@ -671,38 +802,37 @@
   </div>
 </section>
 
-<!-- INDUSTRIES -->
-<section class="industries" id="industries">
+<section class="industries gsap-section" id="industries">
   <div class="container">
-    <div class="section-tag">Industries</div>
-    <h2 class="section-title">Built for every business<br>that talks to customers</h2>
+    <div class="section-tag gsap-fade-up">Industries</div>
+    <h2 class="section-title gsap-fade-up">Built for every business<br>that talks to customers</h2>
     <div class="industry-grid">
-      <div class="industry-card">
+      <div class="industry-card gsap-stagger-card">
         <div class="ind-icon">🏘️</div>
         <div class="ind-name">Real Estate</div>
         <div class="ind-desc">Property details, pricing, legal process, site visit scheduling</div>
       </div>
-      <div class="industry-card">
+      <div class="industry-card gsap-stagger-card">
         <div class="ind-icon">🏥</div>
         <div class="ind-name">Healthcare</div>
         <div class="ind-desc">Appointments, services, insurance, pre-visit instructions</div>
       </div>
-      <div class="industry-card">
+      <div class="industry-card gsap-stagger-card">
         <div class="ind-icon">🛒</div>
         <div class="ind-name">E-commerce</div>
         <div class="ind-desc">Orders, returns, product specs, shipping timelines</div>
       </div>
-      <div class="industry-card">
+      <div class="industry-card gsap-stagger-card">
         <div class="ind-icon">🏦</div>
         <div class="ind-name">Finance</div>
         <div class="ind-desc">Loan eligibility, interest rates, documentation, schemes</div>
       </div>
-      <div class="industry-card">
+      <div class="industry-card gsap-stagger-card">
         <div class="ind-icon">📚</div>
         <div class="ind-name">Education</div>
         <div class="ind-desc">Admissions, courses, fees, faculty, placement records</div>
       </div>
-      <div class="industry-card">
+      <div class="industry-card gsap-stagger-card">
         <div class="ind-icon">👕</div>
         <div class="ind-name">Laundry & Services</div>
         <div class="ind-desc">Pricing, pickup scheduling, order status, service areas</div>
@@ -711,39 +841,38 @@
   </div>
 </section>
 
-<!-- TRAINING SOURCES -->
-<section class="train" id="train">
+<section class="train gsap-section" id="train">
   <div class="container">
-    <div class="section-tag">Training sources</div>
-    <h2 class="section-title">Feed it anything.<br>It learns everything.</h2>
-    <p class="section-sub">Upload your knowledge in any format. loud.ai ingests it, structures it, and instantly knows how to answer questions from it.</p>
+    <div class="section-tag gsap-fade-up">Training sources</div>
+    <h2 class="section-title gsap-fade-up">Feed it anything.<br>It learns everything.</h2>
+    <p class="section-sub gsap-fade-up">Upload your knowledge in any format. loud.ai ingests it, structures it, and instantly knows how to answer questions from it.</p>
     <div class="train-sources">
-      <div class="source-card">
+      <div class="source-card gsap-stagger-card">
         <div class="source-icon">📄</div>
         <div class="source-name">PDF Documents</div>
         <div class="source-desc">Brochures, rate cards, legal docs, manuals — upload and done.</div>
       </div>
-      <div class="source-card">
+      <div class="source-card gsap-stagger-card">
         <div class="source-icon">🔗</div>
         <div class="source-name">Website URLs</div>
         <div class="source-desc">Paste your website URL. AI crawls and absorbs all page content.</div>
       </div>
-      <div class="source-card">
+      <div class="source-card gsap-stagger-card">
         <div class="source-icon">📝</div>
         <div class="source-name">Text Files</div>
         <div class="source-desc">FAQs, scripts, SOPs in .txt or .doc — all supported.</div>
       </div>
-      <div class="source-card">
+      <div class="source-card gsap-stagger-card">
         <div class="source-icon">⚙️</div>
         <div class="source-name">API Endpoints</div>
         <div class="source-desc">Connect to your live systems for real-time pricing and stock data.</div>
       </div>
-      <div class="source-card">
+      <div class="source-card gsap-stagger-card">
         <div class="source-icon">📊</div>
         <div class="source-name">Spreadsheets</div>
         <div class="source-desc">CSV or Excel price lists, inventories, and data tables.</div>
       </div>
-      <div class="source-card">
+      <div class="source-card gsap-stagger-card">
         <div class="source-icon">🔄</div>
         <div class="source-name">Auto re-training</div>
         <div class="source-desc">Update your source and AI refreshes its knowledge automatically.</div>
@@ -752,14 +881,13 @@
   </div>
 </section>
 
-<!-- PRICING -->
-<section class="pricing" id="pricing">
+<section class="pricing gsap-section" id="pricing">
   <div class="container">
-    <div class="section-tag">Pricing</div>
-    <h2 class="section-title">Simple pricing.<br>Serious value.</h2>
-    <p class="section-sub">No per-seat charges. No hidden fees. Pay for what your customers use.</p>
+    <div class="section-tag gsap-fade-up">Pricing</div>
+    <h2 class="section-title gsap-fade-up">Simple pricing.<br>Serious value.</h2>
+    <p class="section-sub gsap-fade-up">No per-seat charges. No hidden fees. Pay for what your customers use.</p>
     <div class="pricing-grid">
-      <div class="price-card">
+      <div class="price-card gsap-stagger-card">
         <div class="plan-name">Starter</div>
         <div class="plan-price">₹0<span>/mo</span></div>
         <div class="plan-desc">For businesses just getting started</div>
@@ -771,7 +899,7 @@
         </ul>
         <button class="plan-btn ghost">Get started free</button>
       </div>
-      <div class="price-card featured">
+      <div class="price-card featured gsap-stagger-card">
         <div class="featured-badge">Most Popular</div>
         <div class="plan-name">Growth</div>
         <div class="plan-price">₹4,999<span>/mo</span></div>
@@ -786,7 +914,7 @@
         </ul>
         <button class="plan-btn primary">Start 14-day trial →</button>
       </div>
-      <div class="price-card">
+      <div class="price-card gsap-stagger-card">
         <div class="plan-name">Enterprise</div>
         <div class="plan-price" style="font-size:36px;letter-spacing:-1px">Custom</div>
         <div class="plan-desc">For large teams with complex needs</div>
@@ -804,13 +932,12 @@
   </div>
 </section>
 
-<!-- TESTIMONIALS -->
-<section class="testimonials">
+<section class="testimonials gsap-section">
   <div class="container">
-    <div class="section-tag">Testimonials</div>
-    <h2 class="section-title">Businesses already<br>speaking louder</h2>
+    <div class="section-tag gsap-fade-up">Testimonials</div>
+    <h2 class="section-title gsap-fade-up">Businesses already<br>speaking louder</h2>
     <div class="testi-grid">
-      <div class="testi-card">
+      <div class="testi-card gsap-stagger-card">
         <div class="stars">★★★★★</div>
         <div class="testi-quote">"We had 4 full-time staff just handling WhatsApp inquiries for our property projects. loud.ai replaced all of that. Our AI now handles 400+ queries a day — better than humans ever did."</div>
         <div class="testi-author">
@@ -821,7 +948,7 @@
           </div>
         </div>
       </div>
-      <div class="testi-card">
+      <div class="testi-card gsap-stagger-card">
         <div class="stars">★★★★★</div>
         <div class="testi-quote">"Our laundry business had customers asking the same 10 questions repeatedly. Now loud.ai handles them all — pricing, pickup slots, service areas. It paid for itself in the first week."</div>
         <div class="testi-author">
@@ -832,7 +959,7 @@
           </div>
         </div>
       </div>
-      <div class="testi-card">
+      <div class="testi-card gsap-stagger-card">
         <div class="stars">★★★★★</div>
         <div class="testi-quote">"I uploaded our entire course catalog and admission FAQ as PDFs. loud.ai now answers student queries 24/7. Enrollment inquiries converted 3x faster because students got answers instantly."</div>
         <div class="testi-author">
@@ -847,43 +974,41 @@
   </div>
 </section>
 
-<!-- CTA -->
-<section class="cta-section" id="cta">
+<section class="cta-section gsap-section" id="cta">
   <div class="cta-bg"></div>
-  <h2>Ready to speak <span style="color:var(--green)">louder?</span></h2>
-  <p>Join hundreds of businesses saving time and money with AI customer communication.</p>
-  <div class="cta-input-row">
+  <h2 class="gsap-fade-up">Ready to speak <span style="color:var(--green)">louder?</span></h2>
+  <p class="gsap-fade-up">Join hundreds of businesses saving time and money with AI customer communication.</p>
+  <div class="cta-input-row gsap-fade-up">
     <input class="cta-input" type="email" placeholder="Enter your work email" />
     <a href="#" class="btn-primary" style="white-space:nowrap">Get early access →</a>
   </div>
-  <p style="font-size:13px;color:var(--muted2);margin-top:16px;position:relative;z-index:1">Free 14-day trial · No credit card · Setup in 5 minutes</p>
+  <p class="gsap-fade-up" style="font-size:13px;color:var(--muted2);margin-top:20px;position:relative;z-index:1">Free 14-day trial · No credit card · Setup in 5 minutes</p>
 </section>
 
-<!-- FOOTER -->
 <footer>
   <div class="footer-top">
-    <div class="footer-brand">
+    <div class="footer-brand gsap-fade-up">
         <a href="#" class="logo" style="margin-bottom:14px;display:inline-flex">
           <img src="./logo.jpeg" alt="loud.ai" style="height:30px;width:auto;object-fit:contain;" />
         </a>
       <p>Let your business speak for itself. AI-powered customer communication, trained on your knowledge.</p>
     </div>
     <div class="footer-links">
-      <div class="footer-col">
+      <div class="footer-col gsap-fade-up">
         <h4>Product</h4>
         <a href="#">How it works</a>
         <a href="#">Integrations</a>
         <a href="#">Pricing</a>
         <a href="#">Changelog</a>
       </div>
-      <div class="footer-col">
+      <div class="footer-col gsap-fade-up">
         <h4>Industries</h4>
         <a href="#">Real Estate</a>
         <a href="#">Healthcare</a>
         <a href="#">E-commerce</a>
         <a href="#">Education</a>
       </div>
-      <div class="footer-col">
+      <div class="footer-col gsap-fade-up">
         <h4>Company</h4>
         <a href="#">About</a>
         <a href="#">Blog</a>
@@ -892,9 +1017,9 @@
       </div>
     </div>
   </div>
-  <div class="footer-bottom">
+  <div class="footer-bottom gsap-fade-up">
     <p>© 2025 loud.ai · All rights reserved</p>
-    <div style="display:flex;gap:20px">
+    <div style="display:flex;gap:24px">
       <a href="#">Privacy</a>
       <a href="#">Terms</a>
       <a href="#">Security</a>
@@ -903,14 +1028,112 @@
 </footer>
 
 <script>
-document.querySelectorAll('a[href^="#"]').forEach(a=>{
-  a.addEventListener('click',e=>{
-    const href=a.getAttribute('href');
-    if(href==='#')return;
-    const target=document.querySelector(href);
-    if(target){e.preventDefault();target.scrollIntoView({behavior:'smooth',block:'start'})}
+  // 1. Initialize Lenis Smooth Scrolling
+  const lenis = new Lenis({
+    duration: 1.2,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), 
+    direction: 'vertical',
+    gestureDirection: 'vertical',
+    smooth: true,
+    mouseMultiplier: 1,
+    smoothTouch: false,
+    touchMultiplier: 2,
   });
-});
+
+  function raf(time) {
+    lenis.raf(time);
+    requestAnimationFrame(raf);
+  }
+  requestAnimationFrame(raf);
+
+  // 2. Initialize GSAP ScrollTrigger
+  gsap.registerPlugin(ScrollTrigger);
+  
+  // Sync Lenis with GSAP ScrollTrigger
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((time)=>{ lenis.raf(time * 1000) });
+  gsap.ticker.lagSmoothing(0, 0);
+
+  // 3. Hero Animation Sequence
+  const heroTl = gsap.timeline({ defaults: { ease: "power4.out" } });
+  
+  heroTl.to(".gsap-nav", { y: 0, duration: 1, ease: "power3.out" }, 0.2)
+        .to(".gsap-hero-item", { 
+          y: 0, 
+          opacity: 1, 
+          duration: 1.2, 
+          stagger: 0.2,
+          startAt: { y: 40, opacity: 0 }
+        }, 0.4);
+
+  // Parallax Hero Glow
+  gsap.to(".hero-glow", {
+    yPercent: 50,
+    ease: "none",
+    scrollTrigger: {
+      trigger: ".hero",
+      start: "top top",
+      end: "bottom top",
+      scrub: true
+    }
+  });
+
+  // 4. Scroll Reveal for Sections (Fade Up)
+  gsap.utils.toArray('.gsap-fade-up').forEach(element => {
+    gsap.fromTo(element, 
+      { y: 50, opacity: 0 },
+      {
+        y: 0, opacity: 1, duration: 1, ease: "power3.out",
+        scrollTrigger: { trigger: element, start: "top 85%", toggleActions: "play none none reverse" }
+      }
+    );
+  });
+
+  // 5. Staggered Card Reveals (Steps, Industries, Pricing)
+  const staggerSections = ['.steps', '.industry-grid', '.train-sources', '.pricing-grid', '.testi-grid'];
+  staggerSections.forEach(section => {
+    if(document.querySelector(section)) {
+      gsap.fromTo(`${section} .gsap-stagger-card`, 
+        { y: 60, opacity: 0, scale: 0.95 },
+        {
+          y: 0, opacity: 1, scale: 1, duration: 0.8, stagger: 0.15, ease: "back.out(1.2)",
+          scrollTrigger: { trigger: section, start: "top 80%" }
+        }
+      );
+    }
+  });
+
+  // 6. Advanced Live Chat Mockup Animation
+  const chatTl = gsap.timeline({
+    scrollTrigger: {
+      trigger: "#demo-chat",
+      start: "top 70%",
+    }
+  });
+
+  const msgs = document.querySelectorAll('.chat-msg');
+  const type1 = document.getElementById('typing1');
+  const type2 = document.getElementById('typing2');
+
+  // Sequence: User 1 -> Bot Types -> Bot 1 -> User 2 -> Bot Types -> Bot 2
+  chatTl.to(msgs[0], { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.5)" })
+        .to(type1, { opacity: 1, duration: 0.2 }, "+=0.4")
+        .to(type1, { opacity: 0, duration: 0.2, display: "none" }, "+=1.2")
+        .to(msgs[1], { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.5)" })
+        .to(msgs[2], { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.5)" }, "+=1.5")
+        .to(type2, { opacity: 1, duration: 0.2 }, "+=0.4")
+        .to(type2, { opacity: 0, duration: 0.2, display: "none" }, "+=1.5")
+        .to(msgs[3], { opacity: 1, y: 0, duration: 0.5, ease: "back.out(1.5)" });
+
+  // Native smooth scroll for anchor links via Lenis
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const href = a.getAttribute('href');
+      if(href === '#') return;
+      e.preventDefault();
+      lenis.scrollTo(href, { offset: -80 });
+    });
+  });
 </script>
 </body>
 </html>
